@@ -12,6 +12,10 @@
 2. 下载 YAML 并导入 Clash Verge Rev，启用规则模式。下次可导入保存的 YAML 继续编辑。兼容旧版生成器输出。通用配置仅提取 HTTP 订阅、单源或多源组、域名后缀和国内直连选项，复杂策略、DNS、脚本等不会保留，请另存原文件。
 3. 在 Clash Verge「测试」页点击服务卡片的刷新按钮。若显示不支持，回到「代理」页手动更换该组节点，再次测试。
 
+### Gemini 网页
+
+主站 `gemini.google.com`、接口 `geminiweb-pa.clients6.google.com` 和静态资源 `gemini.gstatic.com` 使用同一策略组。导入旧版标准配置时，确认提示后会补齐后两个域名。自定义过 Gemini 域名列表的用户可在「域名与测速网址」中手动添加。导入新配置后重新打开网页，在「连接」中核对新连接的链路。
+
 ### Antigravity（反重力）
 
 导入旧 YAML 后，点「＋ 添加服务」→「Antigravity（反重力）」。添加时会复制 Gemini 当前选择的订阅，之后两组独立调整。在 Clash Verge「代理」页为新组选择节点，重启 Antigravity 后到「连接」页检查链路。

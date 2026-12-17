@@ -91,7 +91,7 @@ THE SOFTWARE.
 </script>
 <script>
 const services={
-"Gemini":"gemini.google.com bard.google.com aistudio.google.com ai.google.dev generativelanguage.googleapis.com generativelanguage.mtls.googleapis.com alkalimakersuite-pa.clients6.google.com alkalimakersuite-pa.googleapis.com",
+"Gemini":"gemini.google.com geminiweb-pa.clients6.google.com gemini.gstatic.com bard.google.com aistudio.google.com ai.google.dev generativelanguage.googleapis.com generativelanguage.mtls.googleapis.com alkalimakersuite-pa.clients6.google.com alkalimakersuite-pa.googleapis.com",
 "Antigravity":"aicode.googleapis.com daily-cloudcode-pa.googleapis.com cloudcode-pa.googleapis.com jetski-webchannel.googleapis.com antigravity.google",
 "ChatGPT Web":"chatgpt.com openai.com oaistatic.com oaiusercontent.com",
 "Claude":"claude.ai claude.com anthropic.com claudeusercontent.com",
@@ -304,10 +304,18 @@ el("file").onchange=async e=>{
  try{
   if(f.size>2097152)throw Error("请选择 2 MB 以内的配置。");
   const data=parseConfig(await f.text());
-  if(!confirm((data.partial?"存在无法还原的设置。":"")+"仅导入 HTTP 订阅、单源或多源域名分组和国内直连。导出时重新生成规则，不保留其他设置。替换当前表单？"))return;
+  const gemini=data.out.find(b=>b.name==="Gemini");
+  const added=["geminiweb-pa.clients6.google.com","gemini.gstatic.com"];
+  const old=services.Gemini.split(" ").filter(d=>!added.includes(d));
+  const current=gemini?.domains.split(/\s+/)||[];
+  const upgrade=current.length===old.length&&old.every(d=>current.includes(d))
+   &&!data.partial&&!data.out.some(b=>b.domains.split(/\s+/).some(d=>added.includes(d)));
+  const hint=upgrade?"将补齐 Gemini 接口和静态资源域名："+added.join("、")+"。\n":"";
+  if(!confirm(hint+(data.partial?"存在无法还原的设置。":"")+"仅导入 HTTP 订阅、单源或多源域名分组和国内直连。导出时重新生成规则，不保留其他设置。替换当前表单？"))return;
   el("filename").value=f.name.replace(/\.(?:ya?ml|json)$/i,"");
+  if(upgrade)gemini.domains=services.Gemini;
   subs=data.list;bindings=data.out;fallback=data.def;el("cn").checked=data.cn;el("show").checked=false;draw();
-  el("notice").textContent="已导入 "+subs.length+" 个订阅、"+bindings.length+" 个服务。请核对默认订阅。";
+  el("notice").textContent="已导入 "+subs.length+" 个订阅、"+bindings.length+" 个服务。"+(upgrade?"已补齐 Gemini 的两个域名。":"")+"请核对默认订阅。";
  }catch(err){el("notice").textContent=err instanceof jsyaml.YAMLException?"YAML 格式错误，请检查文件。":err.message}
 };
 function download(name,data){
