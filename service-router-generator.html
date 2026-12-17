@@ -40,8 +40,8 @@ html{scroll-padding-top:18px}#guide{padding:22px 0}#guide article{border:1px sol
 <hr><h2>2　分配服务</h2><p class="soft">每组可勾选多个订阅，导入后在 Clash 中手动选节点。</p>
 <div class="line"><b>其他流量</b><details class="multi" id="def"></details></div>
 <div id="bindings"></div>
-<div class="toolbar"><select id="add" aria-label="添加服务"></select><label><input type="checkbox" id="cn"> 国内网站直连</label></div>
-<p class="soft" id="cnTip" hidden>优先匹配专用服务，其余国内域名和 IP 直连。需要 GeoSite 和 GeoIP 数据。</p>
+<div class="toolbar"><select id="add" aria-label="添加服务"></select><label><input type="checkbox" id="cn" checked> 国内网站直连</label></div>
+<p class="soft" id="cnTip" hidden>专用服务优先，其他命中国内规则的网站直连。</p>
 <hr><div class="toolbar"><h2>3　导出配置</h2><button id="reset">重置</button></div>
 <div style="display:flex;align-items:center;gap:10px;margin-top:12px"><label for="filename" style="margin:0;white-space:nowrap;font-size:14px">文件名</label><input id="filename" type="text" placeholder="Service-Routing" autocomplete="off" style="margin:0;min-width:0;flex:1;padding:10px;font:15px system-ui"><span>.yaml</span></div>
 <footer><button id="save">下载 YAML 配置</button></footer>
@@ -220,7 +220,7 @@ function draw(){
   box.append(row,opt);el("bindings").append(box);
  });
  el("add").replaceChildren(new Option("＋ 添加服务",""),...names.filter(n=>!bindings.some(b=>b.name===n)).map(n=>new Option(n==="Antigravity"?"Antigravity（反重力）":n,n)),new Option("自定义服务…","*"));
- el("cnTip").hidden=!el("cn").checked;relabel();
+ showRouting();relabel();
 }
 function valid(n){
  return /^[a-zA-Z0-9\u4e00-\u9fff +_-]{1,36}$/.test(n)&&!(n in Object.prototype)&&!/^(其他流量|DIRECT|REJECT|GLOBAL|PASS|COMPATIBLE|Source\d+)$/i.test(n);
@@ -237,7 +237,13 @@ el("add").onchange=e=>{
 };
 
 el("show").onchange=()=>document.querySelectorAll("#sources input:nth-child(2)").forEach(n=>n.type=el("show").checked?"text":"password");
-el("cn").onchange=()=>el("cnTip").hidden=!el("cn").checked;
+function showRouting(){
+ const on=el("cn").checked;
+ el("cnTip").hidden=false;
+ el("cnTip").textContent=on?"专用服务优先，其他命中国内规则的网站直连。":"国内直连已关闭。未单独分配的国内网站将使用其他流量订阅。";
+ el("cnTip").style.color=on?"":"#a63d12";
+}
+el("cn").onchange=showRouting;
 el("newSource").onclick=()=>{let i=subs.length+1;while(subs.some(x=>x.name==="订阅 "+i))i++;subs.push(source("订阅 "+i));draw()};
 function exportName(){
  const base=el("filename").value.trim().replace(/(?:\.ya?ml)+$/i,"").trim()||"Service-Routing";
@@ -251,7 +257,7 @@ el("filename").onblur=()=>{el("filename").value=el("filename").value.trim().repl
 function reset(){
  el("filename").value="";
  fallback=[0];subs=[source("日常订阅"),source("专用订阅")];bindings=[binding("Gemini",1)];
- el("show").checked=el("cn").checked=false;el("notice").textContent="";draw()
+ el("show").checked=false;el("cn").checked=true;el("notice").textContent="";draw()
 }
 el("reset").onclick=()=>{if(confirm("清空当前配置？"))reset()};
 function config(){
