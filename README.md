@@ -12,6 +12,23 @@
 2. 下载 YAML 并导入 Clash Verge Rev，启用规则模式。下次可导入保存的 YAML 继续编辑。兼容旧版生成器输出。通用配置仅提取 HTTP 订阅、单源或多源组、域名后缀和国内直连选项，复杂策略、DNS、脚本等不会保留，请另存原文件。
 3. 在 Clash Verge「测试」页点击服务卡片的刷新按钮。若显示不支持，回到「代理」页手动更换该组节点，再次测试。
 
+### 高级分流
+
+生成器仍是单个 HTML 文件，规则由 Mihomo 执行。打开「高级分流 · 进程与下载」可调整三个选项。
+
+| 匹配顺序 | 默认行为 |
+| --- | --- |
+| 1. 常用局域网地址 | 直连 |
+| 2. 下载例外 | `storage.googleapis.com` 及其子域名、精确的 `www.googleapis.com` 走「其他流量」，包括小请求和 API |
+| 3. 应用进程 | 已分配服务时，按 Gemini、Antigravity、agy 等进程名或 Antigravity 语言服务器路径匹配 |
+| 4. 服务域名 | 更具体的服务域名优先 |
+| 5. 补充服务分类 | 默认关闭。开启后用本机 GeoSite 匹配已选服务的可用预设分类 |
+| 6. 国内直连与兜底 | 国内规则可关闭，其余使用「其他流量」 |
+
+下载例外按域名匹配，不统计下载量。请给「其他流量」选择日常订阅。其他域名上的应用内下载、视频生成和上传仍可能消耗专用订阅。进程分流依赖 Clash 接管连接并识别实际发起进程，无法保证所有子进程或外部浏览器都命中。可在「连接」页核对新连接的规则和链路。
+
+GeoSite 服务分类可能包含更多产品，例如 google-gemini 可能覆盖 NotebookLM。自定义域名和进程规则优先。若本地数据库缺少某个分类，关闭补充分类后重新导出。旧版标准预设导入时会提示升级，手动编辑过的域名列表保持原样。
+
 ### Gemini 网页
 
 主站 `gemini.google.com`、接口 `geminiweb-pa.clients6.google.com` 和静态资源 `gemini.gstatic.com` 使用同一策略组。导入旧版标准配置时，确认提示后会补齐后两个域名。自定义过 Gemini 域名列表的用户可在「域名与测速网址」中手动添加。导入新配置后重新打开网页，在「连接」中核对新连接的链路。
@@ -20,9 +37,9 @@
 
 导入旧 YAML 后，点「＋ 添加服务」→「Antigravity（反重力）」。添加时会复制 Gemini 当前选择的订阅，之后两组独立调整。在 Clash Verge「代理」页为新组选择节点，重启 Antigravity 后到「连接」页检查链路。
 
-预设覆盖 `aicode.googleapis.com`、`daily-cloudcode-pa.googleapis.com`、`cloudcode-pa.googleapis.com`、`jetski-webchannel.googleapis.com` 和 `antigravity.google` 及其子域名。依据 Windows 版 Antigravity 2.41.1 的连接与安装文件整理，可能随版本变化。
+预设覆盖的核心域名包括 `aicode.googleapis.com`、`daily-cloudcode-pa.googleapis.com`、`cloudcode-pa.googleapis.com`、`jetski-webchannel.googleapis.com` 和 `antigravity.google` 及其子域名。依据 Windows 版 Antigravity 2.41.1 的连接与安装文件整理，可能随版本变化。
 
-共享的 `generativelanguage.googleapis.com` 由 Gemini 预设处理。未配置该规则时沿用其他规则。Google 登录、存储和更新请求不统一划入专用订阅。若需要相同出口，请给两组选择同一个节点。
+未命中进程规则时，共享的 `generativelanguage.googleapis.com` 由 Gemini 预设处理。若需要相同出口，请给两组选择同一个节点。
 
 ## 本机自动配置
 
@@ -116,6 +133,6 @@
 
 链路正确但提示不支持时，在对应策略组换节点再测。看不到连接时，保持「连接」页打开并刷新网站。
 
-订阅由 Clash 每 6 小时刷新。规则按域名匹配，未列出的共享登录和 CDN 可能使用默认订阅，常用局域网地址直连。
+订阅由 Clash 每 6 小时刷新。常用局域网地址直连。默认先匹配下载例外，再匹配应用进程和服务域名。
 
 解析 YAML 使用 [js-yaml 4.1.1](https://github.com/nodeca/js-yaml)（MIT，许可随 HTML 分发）。预设测试域名参考 [Clash Verge Rev 2.5.10 的测试项目](https://github.com/clash-verge-rev/clash-verge-rev/tree/v2.5.10/crates/clash-verge-media-unlock/src)。
