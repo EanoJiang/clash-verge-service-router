@@ -12,6 +12,14 @@
 2. 下载 YAML 并导入 Clash Verge Rev，启用规则模式。下次可导入保存的 YAML 继续编辑。兼容旧版生成器输出。通用配置仅提取 HTTP 订阅、单源或多源组、域名后缀和国内直连选项，复杂策略、DNS、脚本等不会保留，请另存原文件。
 3. 在 Clash Verge「测试」页点击服务卡片的刷新按钮。若显示不支持，回到「代理」页手动更换该组节点，再次测试。
 
+### Antigravity（反重力）
+
+导入旧 YAML 后，点「＋ 添加服务」→「Antigravity（反重力）」。添加时会复制 Gemini 当前选择的订阅，之后两组独立调整。在 Clash Verge「代理」页为新组选择节点，重启 Antigravity 后到「连接」页检查链路。
+
+预设覆盖 `aicode.googleapis.com`、`daily-cloudcode-pa.googleapis.com`、`cloudcode-pa.googleapis.com`、`jetski-webchannel.googleapis.com` 和 `antigravity.google` 及其子域名。依据 Windows 版 Antigravity 2.41.1 的连接与安装文件整理，可能随版本变化。
+
+共享的 `generativelanguage.googleapis.com` 由 Gemini 预设处理。未配置该规则时沿用其他规则。Google 登录、存储和更新请求不统一划入专用订阅。若需要相同出口，请给两组选择同一个节点。
+
 ## 本机自动配置
 
 ### 交给 Agent 安装

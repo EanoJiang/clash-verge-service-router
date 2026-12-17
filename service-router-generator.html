@@ -92,6 +92,7 @@ THE SOFTWARE.
 <script>
 const services={
 "Gemini":"gemini.google.com bard.google.com aistudio.google.com ai.google.dev generativelanguage.googleapis.com generativelanguage.mtls.googleapis.com alkalimakersuite-pa.clients6.google.com alkalimakersuite-pa.googleapis.com",
+"Antigravity":"aicode.googleapis.com daily-cloudcode-pa.googleapis.com cloudcode-pa.googleapis.com jetski-webchannel.googleapis.com antigravity.google",
 "ChatGPT Web":"chatgpt.com openai.com oaistatic.com oaiusercontent.com",
 "Claude":"claude.ai claude.com anthropic.com claudeusercontent.com",
 "Muse AI":"muse.ai",
@@ -104,7 +105,7 @@ const services={
 "TikTok":"tiktok.com tiktokv.com tiktokcdn.com tiktokcdn-us.com tiktokv.us muscdn.com musical.ly",
 "YouTube Premium":"youtube.com youtu.be youtube-nocookie.com ytimg.com googlevideo.com youtubei.googleapis.com youtube.googleapis.com yt3.ggpht.com"
 };
-const official=["gemini.google.com","chat.openai.com、api.openai.com","claude.ai","muse.ai","api.bilibili.com（大陆和港澳台）","ani.gamer.com.tw","disney.api.edge.bamgrid.com、disneyplus.com、www.disneyplus.com","www.netflix.com、api.fast.com","www.primevideo.com","www.spotify.com","www.tiktok.com","www.youtube.com"];
+const official=["gemini.google.com",null,"chat.openai.com、api.openai.com","claude.ai","muse.ai","api.bilibili.com（大陆和港澳台）","ani.gamer.com.tw","disney.api.edge.bamgrid.com、disneyplus.com、www.disneyplus.com","www.netflix.com、api.fast.com","www.primevideo.com","www.spotify.com","www.tiktok.com","www.youtube.com"];
 const names=Object.keys(services);
 function host(v){
  const d=v.trim().toLowerCase().replace(/^\*\./,"").replace(/\.$/,"");
@@ -213,9 +214,12 @@ function draw(){
   const t=node("input","",{type:"text",value:b.test,placeholder:"测速网址（可选）"});
   d.oninput=()=>b.domains=d.value;t.oninput=()=>b.test=t.value.trim();
   opt.append(node("summary","域名与测速网址"),node("label","分流域名（含子域名，空格分隔）"),d,t);
+  if(b.name==="Antigravity"){
+   opt.append(node("p","共享的 generativelanguage.googleapis.com 按 Gemini 规则分流，未配置时走其他流量。登录、存储和更新沿用原规则。",{className:"soft"}));
+  }
   box.append(row,opt);el("bindings").append(box);
  });
- el("add").replaceChildren(new Option("＋ 添加服务",""),...names.filter(n=>!bindings.some(b=>b.name===n)).map(n=>new Option(n,n)),new Option("自定义服务…","*"));
+ el("add").replaceChildren(new Option("＋ 添加服务",""),...names.filter(n=>!bindings.some(b=>b.name===n)).map(n=>new Option(n==="Antigravity"?"Antigravity（反重力）":n,n)),new Option("自定义服务…","*"));
  el("cnTip").hidden=!el("cn").checked;relabel();
 }
 function valid(n){
@@ -227,7 +231,9 @@ el("add").onchange=e=>{
  if(!name)return;
  if(!valid(name)||bindings.some(b=>b.name===name))return alert("请使用不重复的服务名称，限中文、字母、数字、空格和 + - _。");
  const next=subs.findIndex((_,i)=>!fallback.includes(i));
- bindings.push(binding(name,next<0?(fallback[0]??0):next));draw();
+ const gemini=bindings.find(b=>b.name==="Gemini");
+ const initial=name==="Antigravity"&&gemini?.idx.length?gemini.idx:(next<0?(fallback[0]??0):next);
+ bindings.push(binding(name,initial));draw();
 };
 
 el("show").onchange=()=>document.querySelectorAll("#sources input:nth-child(2)").forEach(n=>n.type=el("show").checked?"text":"password");
@@ -302,7 +308,7 @@ function download(name,data){
  const a=node("a");a.href=URL.createObjectURL(new Blob([data],{type:"application/octet-stream"}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
 }
 el("save").onclick=()=>{try{const file=exportName();download(file,config());el("msg").textContent="已请求下载 "+file+"，请导入 Clash Verge 并选择规则模式。"}catch(e){el("msg").textContent=e.message}};
-names.forEach((n,i)=>{el("official").append(node("p",n+" · "+official[i]));el("domains").append(node("p",n+" · "+services[n]))});
+names.forEach((n,i)=>{if(official[i])el("official").append(node("p",n+" · "+official[i]));el("domains").append(node("p",n+" · "+services[n]))});
 reset();
 el("guideLink").onclick=()=>{el("guide").open=true};
 function revealStep(){
