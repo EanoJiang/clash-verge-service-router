@@ -2,7 +2,7 @@
 
 用一个离线 HTML 文件为 Gemini、ChatGPT、Netflix 等服务分别指定 Clash 订阅，其他网站使用默认订阅。多个服务可以共用同一份订阅，并独立选择节点。
 
-**[下载配置生成器](https://raw.githubusercontent.com/EanoJiang/clash-verge-service-router/main/Gemini-Setup.html)**（右键链接，选择「链接另存为」，保留 .html 后缀）。用浏览器打开后即可填写订阅、添加服务并下载 YAML。生成器在本地处理链接，导入后由 Clash 下载节点。
+**[下载配置生成器](https://raw.githubusercontent.com/EanoJiang/clash-verge-service-router/main/service-router-generator.html)**（右键链接，选择「链接另存为」，保留 .html 后缀）。用浏览器打开后即可填写订阅、添加服务并下载 YAML。生成器在本地处理链接，导入后由 Clash 下载节点。
 
 > 下载的 YAML 含完整订阅凭证。请只分享空白 HTML，勿公开或提交个人 YAML。
 
