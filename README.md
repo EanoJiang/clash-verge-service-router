@@ -10,16 +10,7 @@
 
 1. 添加一次订阅，给「其他流量」和各个服务选择来源。支持多个服务共用一个订阅。需要时勾选「国内网站直连」，专用域名优先，其他命中 GeoSite CN 或 GeoIP CN 的流量直连。
 2. 下载 YAML 并导入 Clash Verge Rev，启用规则模式。下次可导入保存的 YAML 继续编辑。兼容旧版生成器输出。通用配置仅提取 HTTP 订阅、单来源组、域名后缀和国内直连选项，复杂策略、DNS、脚本等不会保留，请另存原文件。
-3. 可选 [下载检测助手](router-check.py)，或直接在生成器里下载。Windows 和 macOS 需安装含 Tk 的 [Python 3.10+](https://www.python.org/downloads/)，在下载目录运行以下命令。
-
-| 系统 | 命令 |
-| --- | --- |
-| Windows | `py router-check.py` |
-| macOS | `python3 router-check.py` |
-
-助手连接本机 Clash Verge Rev，通过订阅缓存启动临时 Mihomo 内核，逐个检测所选服务组。仅支持生成器的预设分组，需要本地控制接口和可读的订阅缓存。按量订阅会消耗流量。检查依据是公开网页和地区信号，无法保证实际登录、会员或播放权限。自定义域名不做解锁判断。
-
-检测结束后才可选择应用最快的通过节点，确认后仅切换该组一次。耗时为单次服务请求的响应时间，非持续测速。停止检测或无节点通过时保持原选择。Windows 2.5.10 已实测本机接口；macOS 适配尚待实机验证。
+3. 在 Clash Verge「测试」页点击服务卡片的刷新按钮。若显示不支持，回到「代理」页手动更换该组节点，再次测试。
 
 ## 本机自动配置
 
@@ -113,6 +104,6 @@
 
 链路正确但提示不支持时，在对应策略组换节点再测。看不到连接时，保持「连接」页打开并刷新网站。
 
-订阅由 Clash 每 6 小时刷新。若要预检解锁，在「检测服务解锁」下载并运行助手，选择服务，点击「开始检测」。全部测完后才会显示可选的自动选节点按钮。规则按域名匹配，未列出的共享登录和 CDN 可能使用默认订阅，常用局域网地址直连。
+订阅由 Clash 每 6 小时刷新。规则按域名匹配，未列出的共享登录和 CDN 可能使用默认订阅，常用局域网地址直连。
 
-解析 YAML 使用 [js-yaml 4.1.1](https://github.com/nodeca/js-yaml)（MIT，许可随 HTML 分发）。检测逻辑参考 [Clash Verge Rev 2.5.10 的测试项目](https://github.com/clash-verge-rev/clash-verge-rev/tree/v2.5.10/crates/clash-verge-media-unlock/src)。
+解析 YAML 使用 [js-yaml 4.1.1](https://github.com/nodeca/js-yaml)（MIT，许可随 HTML 分发）。预设测试域名参考 [Clash Verge Rev 2.5.10 的测试项目](https://github.com/clash-verge-rev/clash-verge-rev/tree/v2.5.10/crates/clash-verge-media-unlock/src)。
