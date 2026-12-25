@@ -45,7 +45,7 @@ html{scroll-padding-top:18px}#guide{padding:22px 0}#guide article{border:1px sol
 <details id="advanced"><summary>高级分流 · 进程与下载</summary>
 <label class="check"><input type="checkbox" id="downloads" checked> 常见下载域名走「其他流量」</label>
 <p class="soft">优先匹配 storage.googleapis.com 及其子域名、www.googleapis.com，普通 API 请求也会走这条规则。不限流量。</p>
-<label class="check"><input type="checkbox" id="process" checked> 按 Gemini 和 Antigravity 应用进程分流</label>
+<label class="check"><input type="checkbox" id="process" checked> 按 ChatGPT、Codex、Gemini 和 Antigravity 应用进程分流</label>
 <p class="soft">适用于已添加的服务。可识别的应用连接优先于域名，含应用内下载。未进入 Clash 的流量不受影响。</p>
 <label class="check"><input type="checkbox" id="geo"> 使用 GeoSite 补充服务域名</label>
 <p class="soft">需要本地分类库。Gemini 分类也可能包含 NotebookLM 等服务。若配置加载失败，请关闭此项。</p></details>
@@ -100,7 +100,7 @@ THE SOFTWARE.
 const services={
 "Gemini":"gemini.google.com geminiweb-pa.clients6.google.com gemini.gstatic.com bard.google.com aistudio.google.com ai.google.dev generativelanguage.googleapis.com generativelanguage.mtls.googleapis.com alkalimakersuite-pa.clients6.google.com alkalimakersuite-pa.googleapis.com",
 "Antigravity":"aicode.googleapis.com daily-cloudcode-pa.googleapis.com cloudcode-pa.googleapis.com jetski-webchannel.googleapis.com antigravity.google",
-"ChatGPT Web":"chatgpt.com openai.com oaistatic.com oaiusercontent.com",
+"ChatGPT + Codex":"chatgpt.com openai.com oaistatic.com oaiusercontent.com",
 "Claude":"claude.ai claude.com anthropic.com claudeusercontent.com",
 "Muse AI":"muse.ai",
 "哔哩哔哩":"bilibili.com bilibili.tv bilivideo.com bilivideo.cn hdslb.com biliapi.net biliapi.com b23.tv",
@@ -117,11 +117,12 @@ services.Gemini+=" gemini.google makersuite.google.com ai.studio geminiweb-pa.cl
 services.Antigravity+=" antigravity.google.com antigravity-pa.googleapis.com antigravity.googleapis.com antigravity-unleash.goog cloudaicompanion.googleapis.com businessaicode.googleapis.com businessaicode.us.rep.googleapis.com businessaicode.eu.rep.googleapis.com businessaicode.mtls.googleapis.com";
 const downloads=["DOMAIN-SUFFIX,storage.googleapis.com,其他流量","DOMAIN,www.googleapis.com,其他流量"];
 const processRules={
+ "ChatGPT + Codex":["ChatGPT.exe","codex.exe","ChatGPT","codex"].map(x=>"PROCESS-NAME,"+x+",ChatGPT + Codex"),
  Gemini:["Gemini.exe","GeminiConnector.exe","GeminiAppLauncher.exe","Gemini","GeminiConnector","GeminiAppLauncher"].map(x=>"PROCESS-NAME,"+x+",Gemini"),
  Antigravity:["Antigravity.exe","agy.exe","Antigravity","agy"].map(x=>"PROCESS-NAME,"+x+",Antigravity")
 };
 processRules.Antigravity.push(String.raw`PROCESS-PATH-REGEX,(?i)[\\/]antigravity(?:[.]app)?[\\/].*[\\/]language_server(?:_macos(?:_arm|_x64)?|[.]exe)?$,Antigravity`);
-const categories={"ChatGPT Web":"openai","Claude":"anthropic","哔哩哔哩":"bilibili","Bahamut Anime":"bahamut","Disney+":"disney","Netflix":"netflix","Prime Video":"primevideo","Spotify":"spotify","TikTok":"tiktok","YouTube Premium":"youtube","Gemini":"google-gemini"};
+const categories={"ChatGPT + Codex":"openai","Claude":"anthropic","哔哩哔哩":"bilibili","Bahamut Anime":"bahamut","Disney+":"disney","Netflix":"netflix","Prime Video":"primevideo","Spotify":"spotify","TikTok":"tiktok","YouTube Premium":"youtube","Gemini":"google-gemini"};
 function extraRules(active,options){
  const lines=[];
  if(options.downloads)lines.push(...downloads);
@@ -251,7 +252,9 @@ function draw(){
   if(b.name==="Antigravity"){
    opt.append(node("p","进程规则未命中时，共享的 generativelanguage.googleapis.com 按 Gemini 预设分流。",{className:"soft"}));
   }
-  box.append(row,opt);el("bindings").append(box);
+  box.append(row);
+  if(b.name==="ChatGPT + Codex")box.append(node("p","网页、桌面应用和 Codex CLI 共用一个节点。请只勾选专用订阅。其他应用访问 OpenAI API 也会走此组。",{className:"soft"}));
+  box.append(opt);el("bindings").append(box);
  });
  el("add").replaceChildren(new Option("＋ 添加服务",""),...names.filter(n=>!bindings.some(b=>b.name===n)).map(n=>new Option(n==="Antigravity"?"Antigravity（反重力）":n,n)),new Option("自定义服务…","*"));
  showRouting();relabel();
@@ -291,7 +294,7 @@ el("filename").onblur=()=>{el("filename").value=el("filename").value.trim().repl
 function reset(){
  restore();
  el("filename").value="";
- fallback=[0];subs=[source("日常订阅"),source("专用订阅")];bindings=[binding("Gemini",1)];
+ fallback=[0];subs=[source("日常订阅"),source("专用订阅")];bindings=[binding("ChatGPT + Codex",1)];
  el("show").checked=false;el("cn").checked=true;el("notice").textContent="";draw()
 }
 el("reset").onclick=()=>{if(confirm("清空当前配置？"))reset()};
@@ -326,7 +329,7 @@ function parseConfig(text){
  const active=Array.from(groups.keys());
  const known=new Set([...extraRules(active,{downloads:true,process:true}),...categoryRules(active)]);
  for(const rule of rules){
-  if(saved&&known.has(rule))continue;
+  if(saved&&(known.has(rule)||rule==="GEOSITE,openai,ChatGPT Web"))continue;
   const [type,d,target]=String(rule).split(",").map(x=>x.trim());
   if(type==="MATCH"&&groups.has(d)){def=[...groups.get(d).idx];continue}
   if(target==="DIRECT"&&["GEOSITE","GEOIP"].includes(type)&&d.toLowerCase()==="cn"){cn=true;continue}
@@ -336,7 +339,10 @@ function parseConfig(text){
   partial=true;
  }
  for(const b of groups.values())if(b.domains)out.push(b);
- return {list,out,def,cn,partial,options,legacy:!saved};
+ const web=out.find(b=>b.name==="ChatGPT Web");
+ const migratedWeb=!!web&&!groups.has("ChatGPT + Codex")&&(!!saved||!!meta||web.domains===services["ChatGPT + Codex"]);
+ if(migratedWeb)web.name="ChatGPT + Codex";
+ return {list,out,def,cn,partial,options,legacy:!saved,migratedWeb};
 }
 el("load").onclick=()=>el("file").click();
 el("file").onchange=async e=>{
@@ -356,7 +362,7 @@ el("file").onchange=async e=>{
    b.domains=services[b.name].split(" ").filter(d=>!taken.has(d)).join(" ");
    upgraded.push(b.name);
   }
-  const hint=(upgraded.length?"将补齐 "+upgraded.join("、")+" 预设域名。":"")+(data.legacy?"将默认开启下载例外和应用进程分流，可在高级分流中调整。\n":"");
+  const hint=(data.migratedWeb?"原 ChatGPT Web 将改为 ChatGPT + Codex，沿用原订阅和域名。\n":"")+(upgraded.length?"将补齐 "+upgraded.join("、")+" 预设域名。":"")+(data.legacy?"将默认开启下载例外和应用进程分流，可在高级分流中调整。\n":"");
   if(!confirm(hint+(data.partial?"存在无法还原的设置。":"")+"仅导入 HTTP 订阅、单源或多源域名分组和国内直连。导出时重新生成规则，不保留其他设置。替换当前表单？"))return;
   el("filename").value=f.name.replace(/\.(?:ya?ml|json)$/i,"");
   restore(data.options);
